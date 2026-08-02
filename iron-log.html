@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Iron Log — 12 Week Mass Programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#15161A;
+  --surface:#1D1F24;
+  --surface-2:#25282E;
+  --border:#33363D;
+  --brass:#C9962B;
+  --brass-dim:#8A6A22;
+  --steel:#5B87AE;
+  --text:#EDEAE2;
+  --text-dim:#9A9DA5;
+  --text-faint:#5F636B;
+  --good:#5CAE7C;
+  --warn:#D97757;
+  --radius:14px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;}
+body{
+  padding-bottom: calc(78px + var(--safe-bottom));
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:0.03em;}
+::-webkit-scrollbar{display:none;}
+
+/* ---------- Header ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg, var(--bg) 70%, rgba(21,22,26,0));
+  padding:18px 18px 10px 18px;
+}
+.brand{
+  display:flex; align-items:baseline; justify-content:space-between;
+}
+.brand .name{font-size:13px; letter-spacing:0.18em; color:var(--brass); font-weight:600;}
+.brand .streak{font-size:12px; color:var(--text-faint); font-family:'Inter';}
+
+/* ---------- Layout ---------- */
+.screen{padding:0 16px 24px 16px; max-width:520px; margin:0 auto;}
+.hide{display:none !important;}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:12px;
+}
+.section-label{
+  font-size:11px; letter-spacing:0.16em; color:var(--text-faint); font-weight:600;
+  margin: 22px 2px 10px 2px;
+}
+.section-label:first-child{margin-top:0;}
+
+/* ---------- Today hero ---------- */
+.hero{
+  background: radial-gradient(120% 140% at 15% 0%, rgba(201,150,43,0.16), rgba(201,150,43,0) 55%), var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+.hero .week-tag{font-size:12px; color:var(--brass); font-weight:600; letter-spacing:0.14em;}
+.hero h1{font-size:28px; margin:4px 0 2px 0; line-height:1.05;}
+.hero .sub{color:var(--text-dim); font-size:14px; margin-bottom:14px;}
+.hero-meta{display:flex; gap:18px; margin-top:4px;}
+.hero-meta div{font-size:12px; color:var(--text-faint);}
+.hero-meta b{display:block; color:var(--text); font-size:16px; font-family:'Oswald'; font-weight:500;}
+.progress-ring-wrap{position:absolute; right:16px; top:16px;}
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:none; border-radius:11px; padding:14px 18px;
+  font-family:'Inter'; font-weight:600; font-size:15px;
+  cursor:pointer; width:100%;
+}
+.btn-primary{background:var(--brass); color:#191A1D;}
+.btn-primary:active{background:var(--brass-dim);}
+.btn-ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border);}
+.btn-small{padding:8px 12px; font-size:13px; width:auto;}
+.btn:disabled{opacity:0.4;}
+
+/* ---------- Exercise cards ---------- */
+.ex-card{margin-bottom:12px;}
+.ex-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.ex-name{font-family:'Oswald'; font-size:17px; font-weight:500; line-height:1.2;}
+.ex-scheme{font-size:12.5px; color:var(--text-dim); margin-top:3px;}
+.ex-target{font-size:12.5px; color:var(--steel); margin-top:2px; font-weight:500;}
+.ex-badge{
+  font-size:10.5px; color:var(--text-faint); border:1px solid var(--border);
+  border-radius:6px; padding:3px 7px; white-space:nowrap; flex-shrink:0;
+}
+.set-row{
+  display:grid; grid-template-columns: 26px 1fr 1fr 34px; gap:8px;
+  align-items:center; margin-top:10px;
+}
+.set-row .set-num{font-size:12px; color:var(--text-faint); text-align:center; font-family:'Oswald';}
+.set-row input{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+  border-radius:8px; padding:9px 8px; font-size:14px; width:100%; font-family:'Inter';
+  text-align:center;
+}
+.set-row input::placeholder{color:var(--text-faint);}
+.set-check{
+  width:34px; height:34px; border-radius:8px; border:1px solid var(--border);
+  background:var(--surface-2); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:16px; color:var(--text-faint);
+}
+.set-check.done{background:var(--good); border-color:var(--good); color:#12241A;}
+.rest-btn{
+  margin-top:12px; width:100%; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-dim); border-radius:9px; padding:9px; font-size:13px; font-family:'Inter'; font-weight:500;
+}
+.rest-btn.active{background:var(--steel); color:#0f1a24; border-color:var(--steel);}
+
+/* ---------- Day picker chips ---------- */
+.chip-row{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px 2px;}
+.chip{
+  flex-shrink:0; padding:9px 15px; border-radius:20px; border:1px solid var(--border);
+  background:var(--surface); font-size:13.5px; font-weight:600; color:var(--text-dim);
+}
+.chip.active{background:var(--brass); border-color:var(--brass); color:#191A1D;}
+.chip.complete{color:var(--good);}
+.week-scroll{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 14px 2px;}
+.week-chip{
+  flex-shrink:0; width:44px; height:44px; border-radius:12px; border:1px solid var(--border);
+  background:var(--surface); display:flex; align-items:center; justify-content:center;
+  font-family:'Oswald'; font-size:15px; color:var(--text-dim); position:relative;
+}
+.week-chip.active{background:var(--brass); border-color:var(--brass); color:#191A1D;}
+.week-chip .dot{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:var(--good);}
+.week-chip.deload::after{
+  content:'DL'; position:absolute; top:-6px; right:-6px; background:var(--warn); color:#1a1a1a;
+  font-size:8px; font-weight:700; border-radius:5px; padding:1px 3px;
+}
+
+/* ---------- Progress tab ---------- */
+.lift-block{margin-bottom:20px;}
+.lift-title{font-family:'Oswald'; font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:baseline;}
+.lift-title span{font-size:12px; color:var(--brass); font-family:'Inter'; font-weight:600;}
+.spark{width:100%; height:60px; display:block;}
+.stat-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:18px;}
+.stat{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center;}
+.stat b{display:block; font-family:'Oswald'; font-size:20px; margin-bottom:2px;}
+.stat span{font-size:10.5px; color:var(--text-faint); letter-spacing:0.06em;}
+
+/* ---------- Info tab ---------- */
+.info-item{display:flex; gap:12px; margin-bottom:16px;}
+.info-num{
+  font-family:'Oswald'; font-size:14px; color:var(--brass); background:var(--surface-2);
+  width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.info-text b{display:block; font-size:14px; margin-bottom:2px;}
+.info-text p{font-size:13.5px; color:var(--text-dim); margin:0; line-height:1.45;}
+
+/* ---------- Bottom nav ---------- */
+.navbar{
+  position:fixed; bottom:0; left:0; right:0; z-index:30;
+  background:rgba(29,31,36,0.92); backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  padding: 8px 6px calc(8px + var(--safe-bottom)) 6px;
+  display:flex; justify-content:space-around;
+}
+.nav-btn{
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; color:var(--text-faint); font-size:10.5px;
+  font-family:'Inter'; font-weight:600; padding:6px 14px; letter-spacing:0.03em;
+}
+.nav-btn.active{color:var(--brass);}
+.nav-btn svg{width:21px; height:21px;}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed; bottom:calc(90px + var(--safe-bottom)); left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+  padding:10px 18px; border-radius:24px; font-size:13.5px; opacity:0; transition:all .25s ease;
+  pointer-events:none; z-index:50; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ---------- Settings ---------- */
+.setting-row{display:flex; justify-content:space-between; align-items:center; padding:14px 2px; border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-row .lbl{font-size:14.5px;}
+.setting-row .val{color:var(--text-dim); font-size:13.5px;}
+select{
+  background:var(--surface-2); color:var(--text); border:1px solid var(--border);
+  border-radius:8px; padding:8px 10px; font-family:'Inter'; font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="name">IRON LOG</div>
+    <div class="streak" id="headerStreak"></div>
+  </div>
+</div>
+
+<!-- TODAY -->
+<div class="screen" id="screen-today">
+  <div class="hero" id="heroCard"></div>
+
+  <div class="section-label" id="exListLabel">Today's Lifts</div>
+  <div id="exList"></div>
+
+  <button class="btn btn-primary" id="finishBtn" style="margin-top:6px;">Mark Workout Complete</button>
+</div>
+
+<!-- PLAN -->
+<div class="screen hide" id="screen-plan">
+  <div class="section-label">Week</div>
+  <div class="week-scroll" id="weekScroll"></div>
+  <div class="chip-row" id="dayChipRow"></div>
+  <div id="planExList"></div>
+</div>
+
+<!-- PROGRESS -->
+<div class="screen hide" id="screen-progress">
+  <div class="section-label">This Week</div>
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="section-label">Main Lift Progression</div>
+  <div id="liftBlocks"></div>
+</div>
+
+<!-- INFO -->
+<div class="screen hide" id="screen-info">
+  <div class="section-label">Programme Basics</div>
+  <div class="card"><div id="infoList"></div></div>
+  <div class="section-label">Settings</div>
+  <div class="card">
+    <div class="setting-row">
+      <div class="lbl">Training days / week</div>
+      <div class="val">5</div>
+    </div>
+    <div class="setting-row">
+      <div class="lbl">Session length target</div>
+      <div class="val">60 min</div>
+    </div>
+    <div class="setting-row">
+      <div class="lbl">Reset all logged data</div>
+      <button class="btn btn-ghost btn-small" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="navbar">
+  <button class="nav-btn active" data-tab="today">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>
+    TODAY
+  </button>
+  <button class="nav-btn" data-tab="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+    PLAN
+  </button>
+  <button class="nav-btn" data-tab="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+    PROGRESS
+  </button>
+  <button class="nav-btn" data-tab="info">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+    INFO
+  </button>
+</div>
+
+<script>
+/* ============ PROGRAM DATA ============ */
+const PROGRAM = [{"w":1,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":52.5,"rest":"2\u20133 min"},{"w":1,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":35,"rest":"2\u20133 min"},{"w":1,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":1,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":1,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":70,"rest":"2\u20133 min"},{"w":1,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":1,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":1,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":1,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":1,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":1,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":1,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":1,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":2,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":52.5,"rest":"2\u20133 min"},{"w":2,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":35,"rest":"2\u20133 min"},{"w":2,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":2,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":2,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":70,"rest":"2\u20133 min"},{"w":2,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":2,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":2,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":2,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":2,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":2,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":2,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":2,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":3,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":52.5,"rest":"2\u20133 min"},{"w":3,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":35,"rest":"2\u20133 min"},{"w":3,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":3,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":3,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":70,"rest":"2\u20133 min"},{"w":3,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":3,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":3,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":3,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":3,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":3,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":3,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":3,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":4,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":55,"rest":"2\u20133 min"},{"w":4,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":37.5,"rest":"2\u20133 min"},{"w":4,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":4,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":4,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":72.5,"rest":"2\u20133 min"},{"w":4,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":4,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":4,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":4,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":4,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":4,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":4,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add smallest weight if top reps achieved","rest":"45\u201360 sec"},{"w":4,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add smallest weight if top reps achieved","rest":"45\u201360 sec"},{"w":5,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":55,"rest":"2\u20133 min"},{"w":5,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":37.5,"rest":"2\u20133 min"},{"w":5,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":5,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":5,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":72.5,"rest":"2\u20133 min"},{"w":5,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":5,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":5,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":5,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":5,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":5,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":5,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":5,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":6,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":55,"rest":"2\u20133 min"},{"w":6,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":37.5,"rest":"2\u20133 min"},{"w":6,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":6,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":6,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":72.5,"rest":"2\u20133 min"},{"w":6,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":6,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":6,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":6,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":6,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":6,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":6,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":6,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":7,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":55,"rest":"2\u20133 min"},{"w":7,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":37.5,"rest":"2\u20133 min"},{"w":7,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":7,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":7,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":72.5,"rest":"2\u20133 min"},{"w":7,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":7,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":7,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":7,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":7,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":7,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":7,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":7,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":8,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":57.5,"rest":"2\u20133 min"},{"w":8,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":40,"rest":"2\u20133 min"},{"w":8,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":8,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":8,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":75,"rest":"2\u20133 min"},{"w":8,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":8,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":8,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":8,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":8,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add smallest weight if top reps achieved","rest":"2\u20133 min"},{"w":8,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add smallest weight if top reps achieved","rest":"60\u201390 sec"},{"w":8,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add smallest weight if top reps achieved","rest":"45\u201360 sec"},{"w":8,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add smallest weight if top reps achieved","rest":"45\u201360 sec"},{"w":9,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":57.5,"rest":"2\u20133 min"},{"w":9,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":40,"rest":"2\u20133 min"},{"w":9,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":9,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":9,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":75,"rest":"2\u20133 min"},{"w":9,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":9,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":9,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":9,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":9,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":9,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":9,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":9,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":10,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":57.5,"rest":"2\u20133 min"},{"w":10,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":40,"rest":"2\u20133 min"},{"w":10,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":10,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":10,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":75,"rest":"2\u20133 min"},{"w":10,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":10,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":10,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":10,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":10,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":10,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":10,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":10,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":11,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":5,"reps":"5","target":57.5,"rest":"2\u20133 min"},{"w":11,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":4,"reps":"6","target":40,"rest":"2\u20133 min"},{"w":11,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":4,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":11,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":4,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":11,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":5,"reps":"5","target":75,"rest":"2\u20133 min"},{"w":11,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":11,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":3,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":4,"reps":"8","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":11,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":4,"reps":"10","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":11,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":3,"reps":"8\u201310","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":11,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":3,"reps":"10\u201312","target":"Add reps first; stop at 1\u20132 RIR","rest":"2\u20133 min"},{"w":11,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":4,"reps":"12\u201315","target":"Add reps first; stop at 1\u20132 RIR","rest":"60\u201390 sec"},{"w":11,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":11,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":3,"reps":"10\u201312 each","target":"Add reps first; stop at 1\u20132 RIR","rest":"45\u201360 sec"},{"w":12,"d":"Mon","s":"Push Strength","e":"Bench Press","sets":3,"reps":"5","target":42.5,"rest":"2\u20133 min"},{"w":12,"d":"Mon","s":"Push Strength","e":"Standing Overhead Press","sets":2,"reps":"6","target":27.5,"rest":"2\u20133 min"},{"w":12,"d":"Mon","s":"Push Strength","e":"Incline Dumbbell Press","sets":2,"reps":"8\u201310","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Mon","s":"Push Strength","e":"Lateral Raise","sets":2,"reps":"12\u201315","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Mon","s":"Push Strength","e":"Cable Triceps Pushdown","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Tue","s":"Pull Strength","e":"Weighted Pull-up / Lat Pulldown","sets":2,"reps":"6\u20138","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":12,"d":"Tue","s":"Pull Strength","e":"Chest-Supported Row","sets":2,"reps":"8","target":"Choose load at 2 RIR","rest":"2\u20133 min"},{"w":12,"d":"Tue","s":"Pull Strength","e":"Seated Cable Row","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Tue","s":"Pull Strength","e":"Face Pull / Rear-Delt Cable Fly","sets":2,"reps":"12\u201315","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Tue","s":"Pull Strength","e":"EZ-Bar or Barbell Curl","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Wed","s":"Lower Body","e":"Back Squat","sets":3,"reps":"5","target":55,"rest":"2\u20133 min"},{"w":12,"d":"Wed","s":"Lower Body","e":"Romanian Deadlift","sets":2,"reps":"8","target":"Use ~80% of Week 11 load","rest":"2\u20133 min"},{"w":12,"d":"Wed","s":"Lower Body","e":"Leg Press","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Wed","s":"Lower Body","e":"Leg Curl","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Wed","s":"Lower Body","e":"Standing Calf Raise","sets":2,"reps":"12\u201315","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Fri","s":"Upper Hypertrophy","e":"Incline Bench Press","sets":2,"reps":"8","target":"Use ~80% of Week 11 load","rest":"2\u20133 min"},{"w":12,"d":"Fri","s":"Upper Hypertrophy","e":"Cable or Machine Row","sets":2,"reps":"10","target":"Use ~80% of Week 11 load","rest":"2\u20133 min"},{"w":12,"d":"Fri","s":"Upper Hypertrophy","e":"Seated Dumbbell Shoulder Press","sets":2,"reps":"8\u201310","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Fri","s":"Upper Hypertrophy","e":"Machine Chest Press","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Fri","s":"Upper Hypertrophy","e":"Cable Lateral Raise","sets":2,"reps":"12\u201315","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Sat","s":"Shoulders & Arms","e":"Neutral-Grip Lat Pulldown","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"2\u20133 min"},{"w":12,"d":"Sat","s":"Shoulders & Arms","e":"Machine Chest Press","sets":2,"reps":"10\u201312","target":"Use ~80% of Week 11 load","rest":"2\u20133 min"},{"w":12,"d":"Sat","s":"Shoulders & Arms","e":"Rear-Delt Fly","sets":2,"reps":"12\u201315","target":"Use ~80% of Week 11 load","rest":"60\u201390 sec"},{"w":12,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Curl + Triceps Pushdown","sets":2,"reps":"10\u201312 each","target":"Use ~80% of Week 11 load","rest":"45\u201360 sec"},{"w":12,"d":"Sat","s":"Shoulders & Arms","e":"Superset: Hammer Curl + Overhead Extension","sets":2,"reps":"10\u201312 each","target":"Use ~80% of Week 11 load","rest":"45\u201360 sec"}];
+const DAY_ORDER = ['Mon','Tue','Wed','Fri','Sat'];
+const DAY_FULL = {Mon:'Monday', Tue:'Tuesday', Wed:'Wednesday', Fri:'Friday', Sat:'Saturday'};
+const INFO_ITEMS = [
+  ['Warm-up','5–8 minutes total. Do 2–4 gradual warm-up sets before the first main lift. Warm-up sets are not logged as working sets.'],
+  ['Effort','Main lifts: finish most sets with about 2 reps in reserve. Accessories: 1–2 reps in reserve. Avoid repeated failure.'],
+  ['Progression','When you complete every set at the top of the rep range with good form, add the smallest available weight next time.'],
+  ['Time limit','Keep compounds to 2–3 minutes rest and accessories to 60–90 seconds. Supersets on Saturday save time.'],
+  ['Deload','Week 12 uses fewer sets and about 80% of normal load. You should leave the gym feeling fresh, not exhausted.'],
+  ['Conditioning','Do one easy-to-moderate 5 km run or one Sweat class weekly, ideally Thursday. Avoid turning it into a second hard leg day.'],
+  ['Nutrition','Aim for a modest calorie surplus and around 150–160 g protein daily. Adjust food intake based on average weekly weight.'],
+  ['Expected rate','A useful target is roughly 0.1–0.25 kg body-weight gain per week. Faster gain may add unnecessary fat.']
+];
+const MAIN_LIFTS = ['Bench Press','Standing Overhead Press','Back Squat'];
+
+/* ============ STATE ============ */
+let logs = {};       // key `${w}-${d}-${exIdx}-${setIdx}` -> {weight,reps,done}
+let settings = {pointerWeek:1, pointerDay:0, completedDays:{}}; // completedDays key `${w}-${d}` = true
+let planViewWeek = 1, planViewDay = 0;
+let restTimer = null;
+
+function exKey(w,d,ei,si){ return w+'-'+d+'-'+ei+'-'+si; }
+function dayKey(w,d){ return w+'-'+d; }
+
+function getDayExercises(w,d){
+  return PROGRAM.filter(p => p.w===w && p.d===d);
+}
+
+/* ============ STORAGE ============ */
+async function loadState(){
+  try{
+    const v = localStorage.getItem('workout-logs');
+    if(v) logs = JSON.parse(v);
+  }catch(e){ logs = {}; }
+  try{
+    const v = localStorage.getItem('workout-settings');
+    if(v) settings = Object.assign(settings, JSON.parse(v));
+  }catch(e){ /* defaults */ }
+}
+async function saveLogs(){
+  try{ localStorage.setItem('workout-logs', JSON.stringify(logs)); }catch(e){}
+}
+async function saveSettings(){
+  try{ localStorage.setItem('workout-settings', JSON.stringify(settings)); }catch(e){}
+}
+
+/* ============ TOAST ============ */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ============ REST TIMER ============ */
+function parseRestSeconds(restStr){
+  // e.g. "2–3 min" -> 150, "60–90 sec" -> 75, "45–60 sec" -> 52
+  const nums = (restStr.match(/\d+/g)||[]).map(Number);
+  const isMin = /min/.test(restStr);
+  if(nums.length===0) return 60;
+  const avg = nums.reduce((a,b)=>a+b,0)/nums.length;
+  return Math.round(isMin ? avg*60 : avg);
+}
+function startRest(btn, seconds){
+  if(restTimer){ clearInterval(restTimer); document.querySelectorAll('.rest-btn.active').forEach(b=>{b.classList.remove('active'); b.textContent = b.dataset.label;}); }
+  let remaining = seconds;
+  btn.classList.add('active');
+  const tick = ()=>{
+    const m = Math.floor(remaining/60), s = remaining%60;
+    btn.textContent = `⏱ ${m}:${s.toString().padStart(2,'0')} remaining — tap to cancel`;
+    if(remaining<=0){
+      clearInterval(restTimer); restTimer=null;
+      btn.classList.remove('active'); btn.textContent = btn.dataset.label;
+      if(navigator.vibrate) navigator.vibrate([120,60,120]);
+      toast('Rest complete');
+    }
+    remaining--;
+  };
+  tick();
+  restTimer = setInterval(tick, 1000);
+  btn.onclick = ()=>{ clearInterval(restTimer); restTimer=null; btn.classList.remove('active'); btn.textContent = btn.dataset.label; };
+}
+
+/* ============ RENDER: TODAY ============ */
+function currentDayLabel(){ return DAY_ORDER[settings.pointerDay]; }
+
+function renderHero(){
+  const w = settings.pointerWeek, d = currentDayLabel();
+  const exs = getDayExercises(w,d);
+  const session = exs.length ? exs[0].s : '';
+  const totalSets = exs.reduce((a,e)=>a+e.sets,0);
+  let doneSets = 0;
+  exs.forEach((e,ei)=>{ for(let si=0; si<e.sets; si++){ const l=logs[exKey(w,d,ei,si)]; if(l&&l.done) doneSets++; } });
+  const isDeload = w===12;
+  document.getElementById('heroCard').innerHTML = `
+    <div class="week-tag">WEEK ${w} of 12 · ${DAY_FULL[d].toUpperCase()}${isDeload?' · DELOAD':''}</div>
+    <h1>${session}</h1>
+    <div class="sub">${exs.length} exercises · ${totalSets} working sets · ~60 min</div>
+    <div class="hero-meta">
+      <div><b>${doneSets}/${totalSets}</b>SETS LOGGED</div>
+      <div><b>${Object.keys(settings.completedDays).length}</b>DAYS DONE</div>
+    </div>
+  `;
+  document.getElementById('exListLabel').textContent = `${DAY_FULL[d]}'s Lifts`;
+}
+
+function renderExerciseCard(w,d,ex,ei,container){
+  const card = document.createElement('div');
+  card.className = 'card ex-card';
+  const targetIsNum = typeof ex.target === 'number';
+  const targetText = targetIsNum ? `Target: ${ex.target} kg` : ex.target;
+  let setsHtml = '';
+  for(let si=0; si<ex.sets; si++){
+    const l = logs[exKey(w,d,ei,si)] || {};
+    setsHtml += `
+      <div class="set-row">
+        <div class="set-num">${si+1}</div>
+        <input type="number" inputmode="decimal" placeholder="${targetIsNum?ex.target:'kg'}" value="${l.weight??''}" data-w="${w}" data-d="${d}" data-ei="${ei}" data-si="${si}" data-field="weight">
+        <input type="text" inputmode="numeric" placeholder="${ex.reps}" value="${l.reps??''}" data-w="${w}" data-d="${d}" data-ei="${ei}" data-si="${si}" data-field="reps">
+        <div class="set-check ${l.done?'done':''}" data-w="${w}" data-d="${d}" data-ei="${ei}" data-si="${si}">${l.done?'✓':''}</div>
+      </div>`;
+  }
+  card.innerHTML = `
+    <div class="ex-head">
+      <div>
+        <div class="ex-name">${ex.e}</div>
+        <div class="ex-scheme">${ex.sets} sets × ${ex.reps} reps</div>
+        <div class="ex-target">${targetText}</div>
+      </div>
+      <div class="ex-badge">${ex.rest}</div>
+    </div>
+    ${setsHtml}
+    <button class="rest-btn" data-label="⏱ Start rest — ${ex.rest}">⏱ Start rest — ${ex.rest}</button>
+  `;
+  container.appendChild(card);
+
+  card.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', async ()=>{
+      const {w,d,ei,si,field} = inp.dataset;
+      const k = exKey(w,d,ei,si);
+      logs[k] = logs[k] || {};
+      logs[k][field] = inp.value;
+      await saveLogs();
+    });
+  });
+  card.querySelectorAll('.set-check').forEach(chk=>{
+    chk.addEventListener('click', async ()=>{
+      const {w,d,ei,si} = chk.dataset;
+      const k = exKey(w,d,ei,si);
+      logs[k] = logs[k] || {};
+      logs[k].done = !logs[k].done;
+      chk.classList.toggle('done', logs[k].done);
+      chk.textContent = logs[k].done ? '✓' : '';
+      await saveLogs();
+      if(container.id==='exList') renderHero();
+    });
+  });
+  const restBtn = card.querySelector('.rest-btn');
+  restBtn.addEventListener('click', ()=> startRest(restBtn, parseRestSeconds(ex.rest)));
+}
+
+function renderToday(){
+  renderHero();
+  const w = settings.pointerWeek, d = currentDayLabel();
+  const exs = getDayExercises(w,d);
+  const list = document.getElementById('exList');
+  list.innerHTML = '';
+  exs.forEach((ex,ei)=> renderExerciseCard(w,d,ex,ei,list));
+
+  const finishBtn = document.getElementById('finishBtn');
+  const isComplete = !!settings.completedDays[dayKey(w,d)];
+  finishBtn.textContent = isComplete ? '✓ Workout Complete — Advance to Next' : 'Mark Workout Complete';
+}
+
+document.getElementById('finishBtn').addEventListener('click', async ()=>{
+  const w = settings.pointerWeek, d = currentDayLabel();
+  settings.completedDays[dayKey(w,d)] = true;
+  let nextDayIdx = settings.pointerDay + 1;
+  let nextWeek = w;
+  if(nextDayIdx >= DAY_ORDER.length){ nextDayIdx = 0; nextWeek = Math.min(w+1, 12); }
+  settings.pointerDay = nextDayIdx;
+  settings.pointerWeek = nextWeek;
+  await saveSettings();
+  toast('Nice work. Next session loaded.');
+  renderToday();
+  renderHeaderStreak();
+});
+
+/* ============ RENDER: PLAN ============ */
+function renderWeekScroll(){
+  const wrap = document.getElementById('weekScroll');
+  wrap.innerHTML = '';
+  for(let w=1; w<=12; w++){
+    const btn = document.createElement('button');
+    btn.className = 'week-chip' + (w===planViewWeek?' active':'') + (w===12?' deload':'');
+    btn.textContent = w;
+    const anyDone = DAY_ORDER.some(d=>settings.completedDays[dayKey(w,d)]);
+    if(anyDone) btn.innerHTML += '<span class="dot"></span>';
+    btn.addEventListener('click', ()=>{ planViewWeek = w; renderPlan(); });
+    wrap.appendChild(btn);
+  }
+}
+function renderDayChips(){
+  const wrap = document.getElementById('dayChipRow');
+  wrap.innerHTML = '';
+  DAY_ORDER.forEach((d,idx)=>{
+    const exs = getDayExercises(planViewWeek, d);
+    const btn = document.createElement('button');
+    const complete = settings.completedDays[dayKey(planViewWeek,d)];
+    btn.className = 'chip' + (idx===planViewDay?' active':'') + (complete?' complete':'');
+    btn.textContent = (complete?'✓ ':'') + d + ' · ' + (exs[0]?exs[0].s:'');
+    btn.addEventListener('click', ()=>{ planViewDay = idx; renderPlan(); });
+    wrap.appendChild(btn);
+  });
+}
+function renderPlan(){
+  renderWeekScroll();
+  renderDayChips();
+  const d = DAY_ORDER[planViewDay];
+  const exs = getDayExercises(planViewWeek, d);
+  const list = document.getElementById('planExList');
+  list.innerHTML = '';
+  exs.forEach((ex,ei)=> renderExerciseCard(planViewWeek, d, ex, ei, list));
+}
+
+/* ============ RENDER: PROGRESS ============ */
+function getLoggedWeight(w,d,exName){
+  const exs = getDayExercises(w,d);
+  const ei = exs.findIndex(e=>e.e===exName);
+  if(ei<0) return null;
+  const ex = exs[ei];
+  let vals = [];
+  for(let si=0; si<ex.sets; si++){
+    const l = logs[exKey(w,d,ei,si)];
+    if(l && l.weight) vals.push(parseFloat(l.weight));
+  }
+  if(vals.length) return Math.max(...vals);
+  return typeof ex.target==='number' ? ex.target : null;
+}
+function findLiftDay(exName){
+  for(const d of DAY_ORDER){
+    if(PROGRAM.some(p=>p.d===d && p.e===exName)) return d;
+  }
+  return null;
+}
+function renderSpark(values, container){
+  const w=280,h=60,pad=6;
+  const valid = values.map((v,i)=>({v,i})).filter(x=>x.v!=null);
+  if(valid.length<2){ container.innerHTML = '<div style="font-size:12px;color:var(--text-faint);">Log a few sessions to see your trend.</div>'; return; }
+  const max = Math.max(...valid.map(x=>x.v)), min = Math.min(...valid.map(x=>x.v));
+  const range = (max-min)||1;
+  const pts = valid.map(x=> {
+    const px = pad + (x.i/(values.length-1))*(w-2*pad);
+    const py = h-pad - ((x.v-min)/range)*(h-2*pad);
+    return [px,py];
+  });
+  const path = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length-1];
+  container.innerHTML = `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <path d="${path}" fill="none" stroke="#C9962B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#C9962B"/>
+  </svg>`;
+}
+function renderProgress(){
+  const w = settings.pointerWeek, d = currentDayLabel();
+  const exs = getDayExercises(w,d);
+  const totalSets = exs.reduce((a,e)=>a+e.sets,0);
+  let doneSets = 0;
+  exs.forEach((e,ei)=>{ for(let si=0; si<e.sets; si++){ const l=logs[exKey(w,d,ei,si)]; if(l&&l.done) doneSets++; } });
+  const completedDaysCount = Object.keys(settings.completedDays).length;
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat"><b>${w}/12</b><span>WEEK</span></div>
+    <div class="stat"><b>${completedDaysCount}</b><span>DAYS DONE</span></div>
+    <div class="stat"><b>${doneSets}/${totalSets}</b><span>SETS TODAY</span></div>
+  `;
+  const blocksWrap = document.getElementById('liftBlocks');
+  blocksWrap.innerHTML = '';
+  MAIN_LIFTS.forEach(name=>{
+    const liftDay = findLiftDay(name);
+    if(!liftDay) return;
+    const values = [];
+    for(let wk=1; wk<=Math.max(settings.pointerWeek, 1); wk++){
+      values.push(getLoggedWeight(wk, liftDay, name));
+    }
+    const block = document.createElement('div');
+    block.className = 'lift-block card';
+    const latest = values.filter(v=>v!=null).slice(-1)[0];
+    block.innerHTML = `<div class="lift-title">${name}<span>${latest?latest+' kg':'—'}</span></div><div class="spark-holder"></div>`;
+    blocksWrap.appendChild(block);
+    renderSpark(values, block.querySelector('.spark-holder'));
+  });
+}
+
+/* ============ RENDER: INFO ============ */
+function renderInfo(){
+  const wrap = document.getElementById('infoList');
+  wrap.innerHTML = INFO_ITEMS.map((it,i)=>`
+    <div class="info-item">
+      <div class="info-num">${i+1}</div>
+      <div class="info-text"><b>${it[0]}</b><p>${it[1]}</p></div>
+    </div>`).join('');
+}
+
+/* ============ HEADER ============ */
+function renderHeaderStreak(){
+  const n = Object.keys(settings.completedDays).length;
+  document.getElementById('headerStreak').textContent = n>0 ? `${n} sessions logged` : '';
+}
+
+/* ============ TAB NAV ============ */
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.screen').forEach(s=>s.classList.add('hide'));
+    const tab = btn.dataset.tab;
+    document.getElementById('screen-'+tab).classList.remove('hide');
+    if(tab==='plan'){ planViewWeek = settings.pointerWeek; planViewDay = settings.pointerDay; renderPlan(); }
+    if(tab==='progress') renderProgress();
+    if(tab==='info') renderInfo();
+  });
+});
+
+/* ============ RESET ============ */
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('This clears all logged sets and progress. Continue?')) return;
+  logs = {};
+  settings = {pointerWeek:1, pointerDay:0, completedDays:{}};
+  await saveLogs();
+  await saveSettings();
+  renderToday();
+  renderHeaderStreak();
+  toast('Data reset');
+});
+
+/* ============ INIT ============ */
+(async function init(){
+  await loadState();
+  renderToday();
+  renderHeaderStreak();
+})();
+</script>
+</body>
+</html>
